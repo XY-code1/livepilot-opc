@@ -1,0 +1,36 @@
+# 运行时数据（含本地生成的加密主密钥，禁止入库）
+data/
+data-test/
+data-debug/
+*.master.key
+
+# 依赖与编辑器缓存
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# WorkBuddy 本机记忆与会话数据
+.workbuddy/
+
+# 与本产品无关的其他工作资料
+视频脚本/
+复古机车发布会/
+
+# 测试截图只保留 README 引用的界面图
+tests/shots/*
+!tests/shots/final-home.png
+!tests/shots/final-agent-question.png
+!tests/shots/final-agent-confirm.png
+!tests/shots/final-agent-done.png
+!tests/shots/final-mod16.png
+!tests/shots/final-mod19.png
+!tests/shots/mod-09.png
+!tests/shots/mod-13.png
+
+# 未采用的快捷方式草稿
+assets/livepilot-unused.lnk
+
+# 临时文件
+*.tmp
+*.swp
