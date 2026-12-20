@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>直播智控台 LivePilot · AI 直播运营智能体</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='.5' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230a0f24'/%3E%3Cpath d='M32 10l5.5 14.5L52 30l-14.5 5.5L32 50l-5.5-14.5L12 30l14.5-5.5z' fill='url(%23g)'/%3E%3Ccircle cx='47' cy='16' r='4' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/modules.css">
+</head>
+<body>
+  <div id="app">
+    <div class="bg-layer" aria-hidden="true">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+      <div class="aurora aurora-3"></div>
+      <canvas id="bg-particles"></canvas>
+      <div class="bg-grid"></div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <aside id="sidebar" class="sidebar">
+      <a class="brand" href="#/home" aria-label="直播智控台">
+        <span class="brand-mark">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#818cf8"/><stop offset="0.55" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="46" height="46" rx="13" fill="rgba(99,102,241,0.12)" stroke="rgba(139,146,255,0.35)"/>
+            <path d="M24 9l4.2 10.8L39 24l-10.8 4.2L24 39l-4.2-10.8L9 24l10.8-4.2z" fill="url(#brandGrad)"/>
+            <circle cx="36" cy="12" r="3" fill="#22d3ee"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>LivePilot</strong>
+          <small>直播智控台</small>
+        </span>
+      </a>
+      <nav id="nav" class="nav" aria-label="主导航"></nav>
+      <div class="side-foot">
+        <div class="side-card">
+          <div class="side-card-head"><span class="dot-live"></span> 本机安全运行</div>
+          <p>数据不出端 · 授权加密存储<br>高风险操作强制二次确认</p>
+          <div class="side-card-stat"><span id="side-audit-count">0</span> 条调用已审计</div>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-mask" class="sidebar-mask"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn topbar-menu" title="菜单" aria-label="打开导航"></button>
+        <div class="topbar-left">
+          <nav id="breadcrumb" class="breadcrumb" aria-label="面包屑"></nav>
+          <h1 id="page-title" class="page-title">工作台</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="palette-btn" class="topbar-search" title="搜索模块或指令">
+            <span class="ts-icon"></span><span class="ts-text">搜索模块 / 指令</span><kbd>Ctrl K</kbd>
+          </button>
+          <div class="status-pill" title="服务状态"><span class="dot-live"></span><span>系统正常</span><span class="sep"></span><span class="mono">127.0.0.1</span></div>
+          <button class="account-chip" id="account-chip" title="当前账号">
+            <span class="avatar">研</span>
+            <span class="account-text"><strong>美妆研究所</strong><small>主账号 · 直播运营</small></span>
+          </button>
+        </div>
+      </header>
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+
+    <button id="fab-agent" class="fab-agent" title="问智能体（Ctrl /）">
+      <span class="fab-glow"></span>
+      <span class="fab-icon"></span>
+      <span class="fab-label">问智能体</span>
+    </button>
+
+    <div id="agent-drawer-mask" class="drawer-mask"></div>
+    <aside id="agent-drawer" class="agent-drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="drawer-title">
+          <span class="orb orb-sm"></span>
+          <div><strong>小微</strong><small>AI 智能体 · 调度 22 个模块</small></div>
+        </div>
+        <div class="drawer-actions">
+          <button class="icon-btn" id="drawer-expand" title="全屏打开智能体页面"></button>
+          <button class="icon-btn" id="drawer-new" title="新对话"></button>
+          <button class="icon-btn" id="drawer-close" title="关闭"></button>
+        </div>
+      </div>
+      <div id="drawer-chat" class="drawer-chat"></div>
+    </aside>
+
+    <div id="palette" class="palette" hidden>
+      <div class="palette-panel">
+        <div class="palette-input-wrap"><span class="ts-icon"></span><input id="palette-input" class="palette-input" placeholder="搜索模块、页面或直接输入智能体指令…" autocomplete="off"></div>
+        <div id="palette-list" class="palette-list"></div>
+        <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开 / 发送</span><span><kbd>Esc</kbd> 关闭</span></div>
+      </div>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root"></div>
+    <div id="tooltip" class="chart-tooltip" role="tooltip"></div>
+  </div>
+
+  <script src="/js/util.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui-kit.js"></script>
+  <script src="/js/agent-cards.js"></script>
+  <script src="/js/modules/home.js"></script>
+  <script src="/js/modules/pre.js"></script>
+  <script src="/js/modules/live.js"></script>
+  <script src="/js/modules/post.js"></script>
+  <script src="/js/modules/ops.js"></script>
+  <script src="/js/agent.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
