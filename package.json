@@ -1,0 +1,18 @@
+{
+  "name": "livepilot-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "直播智控台 LivePilot —— 单机版直播运营 AI 智能体（00 智能体 + 22 个功能模块）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js --open",
+    "test": "node tests/run-all.js",
+    "test:e2e": "node tests/browser-e2e.js",
+    "test:smoke": "node tests/browser-smoke.js",
+    "reset": "node tests/reset-data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
