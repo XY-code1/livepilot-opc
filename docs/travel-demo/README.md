@@ -16,6 +16,8 @@ Node.js 18+，在仓库根目录运行 `node server.js`，打开 `http://127.0.0
 
 ## 商汤小浣熊实际生成与导入
 
+仓库中的 [raccoon-draft.json](./raccoon-draft.json) 来自 2026-12-21 的商汤小浣熊桌面版会话：将虚构商品的原始事实以文本提供给小浣熊，从其回复保存 JSON（仅格式化排版），未重写话术。该文件已与原始资料一起导入并通过浏览器端到端验证。可以直接用这两个文件复现，或者按下面的提示词自行生成。
+
 1. 在[商汤小浣熊](https://xiaohuanxiong.com/work)中使用你自己的登录会话，只上传本目录的虚构 [material.json](./material.json)。不要上传真实客户资料。
 2. 把以下文字用作提示词；在小浣熊页面实际生成后，把返回的 JSON 原样另存为 UTF-8 的 `raccoon-draft.json`。如果附带 Markdown 代码围栏，只移除围栏。保留实际生成记录名称或日期作为 `label`，不要修改草稿去伪造结果。
 3. 在 LivePilot 的 **07 开播清单 → 旅游话术核验** 导入原始资料 JSON 与小浣熊生成 JSON。应用只读取你选中的本地文件，不调用外部模型；来源标签为导出文件声明，不是生成身份认证。本仓库不把合成夹具冒充为小浣熊输出。
@@ -39,4 +41,4 @@ Node.js 18+，在仓库根目录运行 `node server.js`，打开 `http://127.0.0
 
 `node --test tests/travel-review.test.js`
 
-浏览器用例复用上游设置项 `PLAYWRIGHT_CORE`、`CHROME_PATH`、`LIVEPILOT_URL`。启动独立数据目录的本地服务后执行 `node tests/travel-review-browser.js`。默认导入**明确标为 synthetic 的合成测试夹具**；若手头有根据上述提示实际生成且符合相同测试契约的草稿，可用 `RACCOON_DRAFT` 指定文件路径，避免改写或提交用户真实输入。浏览器用例会替换本地当前旅游核验草稿，请勿对日常使用的数据目录执行。
+浏览器用例复用上游设置项 `PLAYWRIGHT_CORE`、`CHROME_PATH`、`LIVEPILOT_URL`。启动独立数据目录的本地服务后执行 `node tests/travel-review-browser.js`。默认导入**明确标为 synthetic 的合成测试夹具**。将 `RACCOON_DRAFT` 指向本目录实际生成的 `raccoon-draft.json` 可重复真实生成文件的导入验证。浏览器用例会替换本地当前旅游核验草稿，请勿对日常使用的数据目录执行。

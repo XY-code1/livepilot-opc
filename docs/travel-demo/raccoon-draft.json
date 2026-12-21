@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "generator": "sensetime-raccoon",
+  "label": "商汤小浣熊桌面版 · 川西五日游核验演示",
+  "product": "川西五日游（虚构测试套餐）",
+  "lines": [
+    {
+      "kind": "price",
+      "field": "套餐价格",
+      "value": "2999 元/人",
+      "segment": "开场",
+      "content": "欢迎了解这款虚构测试套餐，套餐价格是 2999 元/人。"
+    },
+    {
+      "kind": "fee",
+      "field": "接驳车费用",
+      "value": "免费",
+      "segment": "讲解",
+      "content": "接下来讲讲景区接驳车，这里的接驳车费用标为免费。"
+    },
+    {
+      "kind": "restriction",
+      "field": "年龄限制",
+      "value": "70 岁以上可报名",
+      "segment": "答疑",
+      "content": "关于年龄限制，演示口播写的是70 岁以上可报名。"
+    }
+  ]
+}
