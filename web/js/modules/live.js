@@ -23,20 +23,40 @@
     title: '提词器',
     async render(root, ctx) {
       const SEGMENTS = (LP.state.meta || {}).segments || ['开场', '留人', '讲解', '逼单', '答疑', '过渡', '收尾'];
+      const [, reviewId, reviewVersion] = ctx.travel;
+      const locked = ctx.travel[0] === 'travel';
+      const travelPath = locked ? '/api/travel-review/prompter?' + new URLSearchParams({ id: reviewId, version: reviewVersion }) : '';
       const state = { data: null, productId: '', segFilter: '', idx: 0, fontSize: 40, suggestion: null, customLine: null, pace: null, fullscreen: false, busy: false };
       root.innerHTML = LP.ui.pageHead({
         icon: 'teleprompter', title: '提词器',
-        desc: '直播中实时话术提词：按商品切换话术、获取下一句建议、调节字号，支持全屏提词与节奏提醒。',
-        actions: `<button class="btn btn-ghost btn-sm" data-go-agent>${icon('sparkles', 14)}让小微建议下一句</button>`
+        desc: locked ? '仅浏览本场已确认的旅游话术版本，可调节字号和逐句浏览。' : '直播中实时话术提词：按商品切换话术、获取下一句建议、调节字号，支持全屏提词与节奏提醒。',
+        actions: locked ? '<a class="btn btn-ghost btn-sm" href="#/m/07/travel">返回旅游话术核验</a>' : `<button class="btn btn-ghost btn-sm" data-go-agent>${icon('sparkles', 14)}让小微建议下一句</button>`
       }) + `<div id="m08">${LP.ui.skeleton(2)}</div>`;
       const box = root.querySelector('#m08');
-      root.querySelector('[data-go-agent]').addEventListener('click', () => LP.goAgent('生成一套逼单话术'));
+      root.querySelector('[data-go-agent]')?.addEventListener('click', () => LP.goAgent('生成一套逼单话术'));
       try {
-        const [data, pace] = await Promise.all([ctx.call('get_talk_track', {}), ctx.call('get_pace_reminder', {})]);
+        const [data, pace] = await Promise.all([locked ? ctx.get(travelPath) : ctx.call('get_talk_track', {}), locked ? {} : ctx.call('get_pace_reminder', {})]);
         state.data = data; state.productId = data.product.id; state.pace = pace.paceReminder || { enabled: false, intervalMin: 10, message: '' };
       } catch (e) { box.innerHTML = `<div class="banner banner-danger">${icon('alert', 15)}<span>${esc(e.message)}</span></div>`; return; }
-      if (!root.isConnected) return;
+      if (ctx.isDead()) return;
       renderBody();
+      if (locked) {
+        let checking = false;
+        const recheck = async () => {
+          if (checking || ctx.isDead()) return;
+          checking = true;
+          try { await ctx.get(travelPath); }
+          catch (error) {
+            if (ctx.isDead()) return;
+            box.innerHTML = `<div class="banner banner-danger" role="alert">${esc(error.message)}</div>`;
+            clearInterval(timer);
+          }
+          finally { checking = false; }
+        };
+        const timer = setInterval(recheck, 3000);
+        window.addEventListener('focus', recheck);
+        ctx.onCleanup(() => { clearInterval(timer); window.removeEventListener('focus', recheck); });
+      }
 
       function current() {
         if (state.customLine) return state.customLine;
@@ -59,7 +79,7 @@
             ${LP.ui.cardHead('实时提词', { icon: 'teleprompter', actions: `<span class="pill pill-cyan">${line ? esc(line.segment) : '暂无话术'}</span><span class="tiny mono faint">${items.length ? (Math.max(0, state.idx) + 1) + ' / ' + items.length : '0 / 0'}</span>` })}
             <div class="prompter-stage${state.fullscreen ? ' fullscreen' : ''}" id="pr-stage">
               <div class="prompter-top">
-                <select class="select" id="pr-product" style="width:auto;min-width:180px;height:34px;padding:4px 30px 4px 10px;font-size:12.5px">${LP.ui.options(d.products.map((p) => ({ value: p.id, label: `${p.name} · ¥${p.price}` })), state.productId)}</select>
+                <select class="select" id="pr-product"${locked ? ' disabled' : ''} style="width:auto;min-width:180px;height:34px;padding:4px 30px 4px 10px;font-size:12.5px">${LP.ui.options(d.products.map((p) => ({ value: p.id, label: locked ? p.name + ' · v' + d.version : `${p.name} · ¥${p.price}` })), state.productId)}</select>
                 <div class="chip-row">
                   <button class="chip chip-sm${state.segFilter === '' ? ' active' : ''}" data-pf="">全部</button>
                   ${segs.map((s) => `<button class="chip chip-sm${state.segFilter === s.name ? ' active' : ''}" data-pf="${esc(s.name)}">${esc(s.name)} ${s.count}</button>`).join('')}
@@ -85,7 +105,7 @@
                 </div>
                 <div class="row" style="gap:6px">
                   <button class="btn btn-ghost btn-sm" id="pr-copy">${icon('copy', 14)}复制</button>
-                  <button class="btn btn-soft btn-sm" id="pr-suggest">${icon('sparkles', 14)}获取下一句建议</button>
+                  ${locked ? '' : `<button class="btn btn-soft btn-sm" id="pr-suggest">${icon('sparkles', 14)}获取下一句建议</button>`}
                 </div>
               </div>
             </div>
@@ -100,7 +120,7 @@
                 </button>`).join('') : '<div class="tiny faint" style="padding:10px 4px">该商品暂无匹配话术</div>'}
               </div>
             </div>
-            <div class="glass card spot">
+            ${locked ? '' : `<div class="glass card spot">
               ${LP.ui.cardHead('节奏提醒', { icon: 'clock', actions: `<button class="switch${pace.enabled ? ' on' : ''}" id="pc-switch" role="switch" aria-checked="${!!pace.enabled}"></button>` })}
               <div class="reminder-box">
                 <div class="row" style="gap:10px;align-items:flex-end;margin-bottom:10px">
@@ -110,7 +130,7 @@
                 <button class="btn btn-soft btn-block" id="pc-save">${icon('clock', 14)}保存节奏提醒</button>
                 <div class="tiny faint" style="margin-top:8px">${pace.enabled ? `当前已开启：每 ${esc(pace.intervalMin)} 分钟提醒一次` : '当前未开启'} · 设置提醒会二次确认</div>
               </div>
-            </div>
+            </div>`}
           </div>
         </div>`;
         box.innerHTML = html;
@@ -130,6 +150,11 @@
         });
         box.querySelectorAll('[data-pf]').forEach((b) => b.addEventListener('click', async () => {
           state.segFilter = b.dataset.pf;
+          if (locked) {
+            state.idx = Math.max(0, items.findIndex((item) => !state.segFilter || item.segment === state.segFilter));
+            renderBody();
+            return;
+          }
           try {
             const data = await ctx.call('get_talk_track', { productId: state.productId, segment: state.segFilter || undefined });
             state.data = Object.assign({}, data, { products: d.products, product: data.product || d.product });
@@ -153,7 +178,13 @@
         const fontDec = box.querySelector('#pr-font-dec'), fontInc = box.querySelector('#pr-font-inc');
         if (fontDec) fontDec.addEventListener('click', () => { state.fontSize = Math.max(20, state.fontSize - 4); renderBody(); });
         if (fontInc) fontInc.addEventListener('click', () => { state.fontSize = Math.min(84, state.fontSize + 4); renderBody(); });
-        const go = (delta) => { if (!items.length) return; state.idx = (Math.max(0, state.idx) + delta + items.length) % items.length; state.suggestion = null; state.customLine = null; renderBody(); };
+        const go = (delta) => {
+          const candidates = items.filter((item) => !locked || !state.segFilter || item.segment === state.segFilter);
+          if (!candidates.length) return;
+          const index = Math.max(0, candidates.indexOf(items[state.idx]));
+          state.idx = items.indexOf(candidates[(index + delta + candidates.length) % candidates.length]);
+          state.suggestion = null; state.customLine = null; renderBody();
+        };
         const prev = box.querySelector('#pr-prev'); if (prev) prev.addEventListener('click', () => go(-1));
         const next = box.querySelector('#pr-next'); if (next) next.addEventListener('click', () => go(1));
         const copy = box.querySelector('#pr-copy'); if (copy) copy.addEventListener('click', () => { const l = current(); if (l) LP.copyText(l.content, copy); });
@@ -173,6 +204,7 @@
 
         // 节奏提醒
         const sw = box.querySelector('#pc-switch');
+        if (locked) return;
         sw.addEventListener('click', () => {
           const on = !(state.pace && state.pace.enabled);
           if (state.paceDraft === undefined) state.paceDraft = {};

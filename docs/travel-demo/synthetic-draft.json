@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "generator": "synthetic",
+  "label": "三种核验状态回归夹具，非商汤小浣熊产出",
+  "product": "川西五日游（虚构测试套餐）",
+  "lines": [
+    {
+      "kind": "price",
+      "field": "套餐价格",
+      "value": "2999 元/人",
+      "segment": "开场",
+      "content": "今天介绍川西五日游，套餐价格为 2999 元/人。"
+    },
+    {
+      "kind": "fee",
+      "field": "接驳车费用",
+      "value": "免费",
+      "segment": "讲解",
+      "content": "景区接驳车免费。"
+    },
+    {
+      "kind": "restriction",
+      "field": "年龄限制",
+      "value": "70 岁以上可报名",
+      "segment": "答疑",
+      "content": "70 岁以上可报名，不用额外确认。"
+    }
+  ]
+}
