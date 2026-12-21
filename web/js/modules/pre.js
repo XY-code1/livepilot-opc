@@ -1044,11 +1044,12 @@
   PAGES['07'] = {
     title: '开播清单',
     async render(root, ctx) {
+      if (ctx.travel[0] === 'travel') return LP.renderTravelReview(root, ctx);
       const state = { data: null, reminderDraft: null, busy: false };
       root.innerHTML = LP.ui.pageHead({
         icon: 'checklist', title: '开播清单',
         desc: '开播前检查与目标设定：GMV / 在线 / 转化目标、设备 / 货品 / 优惠券 / 流程检查项，以及开播提醒（设提醒会二次确认）。',
-        actions: `<button class="btn btn-ghost btn-sm" data-go-agent>${icon('sparkles', 14)}让小微检查清单</button>`
+        actions: `<a class="btn btn-primary btn-sm" href="#/m/07/travel">旅游话术核验</a><button class="btn btn-ghost btn-sm" data-go-agent>${icon('sparkles', 14)}让小微检查清单</button>`
       }) + `<div id="m07">${LP.ui.skeleton(2)}</div>`;
       const box = root.querySelector('#m07');
       root.querySelector('[data-go-agent]').addEventListener('click', () => LP.goAgent('查看开播清单'));

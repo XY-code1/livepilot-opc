@@ -14,6 +14,7 @@ const store = require('./server/core/store');
 const security = require('./server/core/security');
 const audit = require('./server/core/audit');
 const modules = require('./server/modules');
+const travelReview = require('./server/modules/travel-review');
 const agent = require('./server/agent/agent');
 const guard = require('./server/engine/guard');
 const metrics = require('./server/engine/metrics');
@@ -250,6 +251,19 @@ async function handleApi(req, res, url) {
   }
 
   const db = store.get();
+
+  /* ---- 旅游开播前核验（仅在本地手动使用） ---- */
+  if (pathname === '/api/travel-review' && method === 'GET') {
+    return ok(res, travelReview.view(db.travelReview));
+  }
+  if (pathname === '/api/travel-review/prompter' && method === 'GET') {
+    return ok(res, travelReview.prompter(db.travelReview, url.searchParams.get('id'), url.searchParams.get('version')));
+  }
+  const travelAction = pathname.match(/^\/api\/travel-review\/(import|save|evidence|confirm)$/);
+  if (travelAction && method === 'POST') {
+    const body = await readJson(req);
+    return ok(res, travelReview.handle(db, travelAction[1], body, store.save));
+  }
 
   /* ---- 参考数据 ---- */
   if (pathname === '/api/ref/meta' && method === 'GET') {

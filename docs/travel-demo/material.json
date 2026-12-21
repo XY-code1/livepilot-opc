@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "product": "川西五日游（虚构测试套餐）",
+  "documents": [
+    {
+      "id": "offer",
+      "title": "川西五日游报价与费用说明",
+      "content": "第 1 节 报价：套餐价格为 2999 元/人。\n第 2 节 费用：景区接驳车不含在套餐中，接驳车自费 120 元/人。"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "price",
+      "field": "套餐价格",
+      "value": "2999 元/人",
+      "documentId": "offer",
+      "locator": "第 1 节 · 报价",
+      "quote": "套餐价格为 2999 元/人。"
+    },
+    {
+      "kind": "fee",
+      "field": "接驳车费用",
+      "value": "自费 120 元/人",
+      "documentId": "offer",
+      "locator": "第 2 节 · 费用",
+      "quote": "接驳车自费 120 元/人。"
+    }
+  ]
+}

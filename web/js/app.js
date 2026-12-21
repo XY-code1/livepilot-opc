@@ -67,6 +67,8 @@
     const h = (location.hash || '#/home').replace(/^#\/?/, '');
     if (h === '' || h === 'home') return 'home';
     if (h === 'agent') return 'agent';
+    if (h === 'm/07/travel') return '07';
+    if (/^m\/08\/travel\/travel_[a-f0-9]{12}\/\d+$/.test(h)) return '08';
     const m = h.match(/^m\/(\d{2})$/);
     if (m) return LP.pages[m[1]] ? m[1] : 'home';
     return 'home';
@@ -114,6 +116,7 @@
     const token = pageToken;
     const ctx = {
       mod: id, meta, root: view,
+      travel: location.hash.split('/').slice(3),
       get: LP.api.get, post: LP.api.post,
       call: (action, params) => LP.api.call(id, action, params),
       go: (hash) => { if (location.hash === hash) router(); else location.hash = hash; },
